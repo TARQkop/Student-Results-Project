@@ -1,0 +1,8 @@
+CREATE TABLE students (
+    exam_number TEXT PRIMARY KEY,
+    name TEXT,
+    math INTEGER,
+    arabic INTEGER,
+    english INTEGER,
+    total INTEGER
+);

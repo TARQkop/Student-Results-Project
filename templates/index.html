@@ -1,0 +1,252 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#2563eb">
+  <title>نتيجة الطالب</title>
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@300;400;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+  <header class="site-header">
+    <div class="container header-row">
+      <!-- Centered circular logo. Place your image at static/img/Mitan.jpg -->
+      <a class="logo-link" href="#" aria-label="Mitan home">
+        <div class="logo-wrapper">
+          <img id="siteLogo" src="{{ url_for('static', filename='img/Mitan.jpg') }}" alt="Mitan Logo" class="logo-img" onerror="this.style.display='none'; document.querySelector('.logo-mark').style.display='inline-block';">
+
+          <svg class="logo-mark" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" style="display:none;">
+            <circle cx="12" cy="12" r="10" fill="#2563eb" />
+            <path d="M6 12c1.5-3 6-4 9-1" fill="none" stroke="#fff" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+        </div>
+      </a>
+
+      <nav class="lang-switch" role="navigation" aria-label="language switch">
+        <button class="lang-btn active" data-lang="ar" aria-pressed="true">ع</button>
+        <button class="lang-btn" data-lang="en" aria-pressed="false">EN</button>
+      </nav>
+    </div>
+  </header>
+
+  <main class="container">
+    <section class="card">
+      <h2 class="card-title">التحقق من النتيجة</h2>
+      <p class="lead">أدخل رقم الامتحان أو امسح الباركود ثم اضغط تحقق</p>
+
+      <form method="POST" class="search-form" novalidate>
+        <div class="form-row">
+          <div>
+            <label for="exam_number" data-i18n-key="examLabel">رقم الامتحان</label>
+            <input id="exam_number" type="text" name="exam_number" data-i18n-placeholder="examPlaceholder" placeholder="أدخل رقم الامتحان أو امسح الباركود" required>
+          </div>
+          <div>
+            <label for="name" data-i18n-key="nameLabel">اسم الطالب</label>
+            <input id="name" type="text" name="name" data-i18n-placeholder="namePlaceholder" placeholder="اسم الطالب" required>
+          </div>
+        </div>
+
+        <button type="submit" class="btn-primary" data-i18n-key="checkBtn">تحقق من النتيجة <span class="spinner" aria-hidden="true"></span><span class="visually-hidden" aria-live="polite"></span></button>
+      </form>
+
+      <div id="message-area" role="status" aria-live="polite"></div>
+
+      <div id="resultContainer">
+      {% if error %}
+        <div class="alert error">{{ error }}</div>
+      {% endif %}
+
+      {% if student %}
+        <div class="result-card">
+          <h3 data-i18n-key="resultFound">تم العثور على النتيجة ✔</h3>
+          <p><span data-i18n-key="labelName">الاسم</span>: <strong>{{ student[0] }}</strong></p>
+          <p><span data-i18n-key="labelMath">الرياضيات</span>: <strong>{{ student[1] }}</strong></p>
+          <p><span data-i18n-key="labelArabic">اللغة العربية</span>: <strong>{{ student[2] }}</strong></p>
+          <p><span data-i18n-key="labelEnglish">اللغة الإنجليزية</span>: <strong>{{ student[3] }}</strong></p>
+          <p><span data-i18n-key="labelTotal">المجموع</span>: <strong>{{ student[4] }}</strong></p>
+
+          <form method="POST" action="/pdf" class="pdf-form">
+            <input type="hidden" name="exam_number" value="{{ exam_number }}">
+            <input type="hidden" name="name" value="{{ name }}">
+            <button type="submit" class="btn-ghost" data-i18n-key="download">تحميل PDF</button>
+          </form>
+        </div>
+      {% endif %}
+      </div>
+
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container">
+      <p>© جميع الحقوق محفوظة</p>
+    </div>
+  </footer>
+
+  <script>
+    // Language switch and i18n support + improved mobile UX
+    const translations = {
+      ar: {
+        title: 'التحقق من النتيجة',
+        lead: 'أدخل رقم الامتحان أو امسح الباركود ثم اضغط تحقق',
+        examLabel: 'رقم الامتحان',
+        nameLabel: 'اسم الطالب',
+        examPlaceholder: 'أدخل رقم الامتحان أو امسح الباركود',
+        namePlaceholder: 'اسم الطالب',
+        checkBtn: 'تحقق من النتيجة',
+        resultFound: 'تم العثور على النتيجة ✔',
+        labelName: 'الاسم',
+        labelMath: 'الرياضيات',
+        labelArabic: 'اللغة العربية',
+        labelEnglish: 'اللغة الإنجليزية',
+        labelTotal: 'المجموع',
+        download: 'تحميل PDF',
+        msgFill: 'الرجاء تعبئة جميع الحقول المطلوبة',
+        msgError: 'حدث خطأ، الرجاء المحاولة لاحقاً',
+        msgUnexpected: 'حدث خطأ غير متوقع، الرجاء المحاولة لاحقاً',
+        msgLoaded: 'تم تحميل النتيجة بنجاح',
+        copyright: '© جميع الحقوق محفوظة'
+      },
+      en: {
+        title: 'Check Result',
+        lead: 'Enter exam number or scan barcode and press Check',
+        examLabel: 'Exam Number',
+        nameLabel: 'Student Name',
+        examPlaceholder: 'Enter exam number or scan barcode',
+        namePlaceholder: 'Student name',
+        checkBtn: 'Check Result',
+        resultFound: 'Result Found ✔',
+        labelName: 'Name',
+        labelMath: 'Math',
+        labelArabic: 'Arabic',
+        labelEnglish: 'English',
+        labelTotal: 'Total',
+        download: 'Download PDF',
+        msgFill: 'Please enter all required fields',
+        msgError: 'An error occurred, please try again',
+        msgUnexpected: 'Unexpected error, please try later',
+        msgLoaded: 'Result loaded successfully',
+        copyright: '© All rights reserved'
+      }
+    };
+
+    // Determine current language and apply
+    const savedLang = localStorage.getItem('lang');
+    let lang = savedLang || 'ar';
+    function setLang(newLang){
+      lang = newLang;
+      localStorage.setItem('lang', lang);
+      document.documentElement.lang = lang;
+      document.documentElement.dir = (lang === 'ar') ? 'rtl' : 'ltr';
+      // update text nodes
+      document.querySelectorAll('[data-i18n-key]').forEach(el => {
+        const key = el.getAttribute('data-i18n-key');
+        if(translations[lang] && translations[lang][key]) el.innerText = translations[lang][key];
+      });
+      // update placeholders
+      document.querySelectorAll('[data-i18n-placeholder]').forEach(el => {
+        const key = el.getAttribute('data-i18n-placeholder');
+        if(translations[lang] && translations[lang][key]) el.placeholder = translations[lang][key];
+      });
+      // update copyright if present
+      const cr = document.querySelector('.site-footer p');
+      if(cr) cr.innerText = translations[lang].copyright || cr.innerText;
+      // toggle active buttons
+      document.querySelectorAll('.lang-btn').forEach(b => {
+        const l = b.getAttribute('data-lang');
+        const isActive = l === lang;
+        b.classList.toggle('active', isActive);
+        b.setAttribute('aria-pressed', isActive ? 'true' : 'false');
+      });
+    }
+
+    // Bind language switcher
+    document.querySelectorAll('.lang-btn').forEach(btn => btn.addEventListener('click', () => setLang(btn.getAttribute('data-lang'))));
+
+    // Initial apply
+    setLang(lang);
+
+    // Focus first input for quick use (after language set so placeholder correct)
+    document.getElementById('exam_number')?.focus();
+
+    const messageArea = document.getElementById('message-area');
+    function showMessage(keyOrText, type='error', autoHide=true){
+      const text = (translations[lang] && translations[lang][keyOrText]) ? translations[lang][keyOrText] : keyOrText;
+      messageArea.innerHTML = `<div class="alert ${type}">${text}<button class="alert-close" aria-label="Close">✕</button></div>`;
+      const closeBtn = messageArea.querySelector('.alert-close');
+      closeBtn?.addEventListener('click', () => messageArea.innerHTML='');
+      messageArea.scrollIntoView({behavior:'smooth', block:'center'});
+      if(autoHide){ setTimeout(()=>{ messageArea.innerHTML = ''; }, 4500); }
+    }
+    function clearMessage(){ messageArea.innerHTML = ''; }
+
+    function setLoading(state){
+      const btn = document.querySelector('.btn-primary');
+      const spinner = btn.querySelector('.spinner');
+      const vis = btn.querySelector('.visually-hidden');
+      if(state){
+        btn.classList.add('loading');
+        btn.disabled = true;
+        if(vis) vis.innerText = translations[lang].checkBtn + '...';
+      } else {
+        btn.classList.remove('loading');
+        btn.disabled = false;
+        if(vis) vis.innerText = '';
+      }
+    }
+
+    function renderResult(student, exam, name){
+      const container = document.getElementById('resultContainer');
+      container.innerHTML = `
+        <div class="result-card">
+          <h3>${translations[lang].resultFound}</h3>
+          <p>${translations[lang].labelName}: <strong>${student.name}</strong></p>
+          <p>${translations[lang].labelMath}: <strong>${student.math}</strong></p>
+          <p>${translations[lang].labelArabic}: <strong>${student.arabic}</strong></p>
+          <p>${translations[lang].labelEnglish}: <strong>${student.english}</strong></p>
+          <p>${translations[lang].labelTotal}: <strong>${student.total}</strong></p>
+
+          <form method="POST" action="/pdf" class="pdf-form">
+            <input type="hidden" name="exam_number" value="${exam}">
+            <input type="hidden" name="name" value="${name}">
+            <button type="submit" class="btn-ghost">${translations[lang].download}</button>
+          </form>
+        </div>
+      `;
+      container.scrollIntoView({behavior:'smooth', block:'center'});
+      showMessage('msgLoaded', 'success');
+    }
+
+    document.querySelector('.search-form').addEventListener('submit', async function(e){
+      e.preventDefault();
+      clearMessage();
+      const exam = document.getElementById('exam_number').value.trim();
+      const name = document.getElementById('name').value.trim();
+      if(!exam || !name){
+        showMessage('msgFill', 'error');
+        return;
+      }
+      try{
+        setLoading(true);
+        const res = await fetch('{{ url_for("api_check") }}', {
+          method: 'POST',
+          headers: {'Content-Type':'application/json'},
+          body: JSON.stringify({exam_number: exam, name: name})
+        });
+        const data = await res.json();
+        if(!res.ok || !data.success){
+          showMessage(data.error || 'msgError', 'error');
+          return;
+        }
+        renderResult(data.student, exam, name);
+      }catch(err){
+        showMessage('msgUnexpected', 'error');
+        console.error(err);
+      } finally { setLoading(false); }
+    });
+
+    document.getElementById('name').addEventListener('keydown', function(e){ if(e.key === 'Enter'){ e.preventDefault(); document.querySelector('.search-form').dispatchEvent(new Event('submit')); } });
+  </script>
+</body>
+</html>
